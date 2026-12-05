@@ -1,6 +1,8 @@
 import { api } from "@/lib/api";
 import { GameCategory, GameItem } from "@/features/Items/types";
 import { OSRS_ITEMS, RS3_ITEMS } from "@/features/Items/data/itemsData";
+import { OSRS_SKILLS } from "@/features/Skilling/constants";
+import { SkillInfo } from "@/features/Skilling/types";
 
 export interface QueryItemsParams {
   search?: string;
@@ -25,7 +27,7 @@ export const catalogService = {
           limit: 100,
           ...params,
         },
-        timeout: 4000,
+        timeout: 2500,
       });
 
       const rawData = response.data?.data;
@@ -68,6 +70,50 @@ export const catalogService = {
       return fallbackList;
     } catch {
       return fallbackList;
+    }
+  },
+
+  async getSkillingSkills(): Promise<SkillInfo[]> {
+    try {
+      const response = await api.get("/catalog/skilling", {
+        params: {
+          visible: true,
+          limit: 50,
+        },
+        timeout: 2500,
+      });
+
+      const rawData = response.data?.data;
+      if (!Array.isArray(rawData) || rawData.length === 0) {
+        return OSRS_SKILLS;
+      }
+
+      const byId = new Map<string, any>();
+      for (const entry of rawData) {
+        if (entry?.visible === false) continue;
+        const key = String(entry?.item_id || entry?.name || "").toLowerCase();
+        if (key) byId.set(key, entry);
+      }
+
+      return OSRS_SKILLS.map((skill) => {
+        const remote = byId.get(skill.id.toLowerCase());
+        if (!remote) return skill;
+
+        const remoteRate =
+          typeof remote?.methods?.ratePerM === "number" &&
+          remote.methods.ratePerM > 0
+            ? remote.methods.ratePerM
+            : skill.ratePerM;
+
+        return {
+          ...skill,
+          name: remote.name ? String(remote.name).toUpperCase() : skill.name,
+          icon: remote.image || skill.icon,
+          ratePerM: remoteRate,
+        };
+      });
+    } catch {
+      return OSRS_SKILLS;
     }
   },
 };

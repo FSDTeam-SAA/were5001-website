@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { GameAccount, GameCategory, AccountBuildCategory } from "../types";
+import { OSRS_ACCOUNTS, RS3_ACCOUNTS } from "../data/accountsData";
 import { accountsService } from "@/services/accounts.service";
 import { useCartStore } from "@/store/cart.store";
 import AccountDetailModal from "./AccountDetailModal";
@@ -130,8 +131,10 @@ export default function AccountsBanner({ initialGame = "OSRS" }: AccountsBannerP
   const [sortDropdownOpen, setSortDropdownOpen] = useState(false);
   const [minPrice, setMinPrice] = useState<string>("");
   const [maxPrice, setMaxPrice] = useState<string>("");
-  const [accounts, setAccounts] = useState<GameAccount[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [accounts, setAccounts] = useState<GameAccount[]>(() =>
+    initialGame === "OSRS" ? OSRS_ACCOUNTS : RS3_ACCOUNTS
+  );
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [selectedModalAccount, setSelectedModalAccount] = useState<GameAccount | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -145,7 +148,7 @@ export default function AccountsBanner({ initialGame = "OSRS" }: AccountsBannerP
   // Fetch accounts from service / backend API
   useEffect(() => {
     let isMounted = true;
-    setIsLoading(true);
+    setAccounts(activeTab === "OSRS" ? OSRS_ACCOUNTS : RS3_ACCOUNTS);
 
     accountsService
       .getAccounts(activeTab)

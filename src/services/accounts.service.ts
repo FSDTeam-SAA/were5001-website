@@ -30,7 +30,7 @@ export const accountsService = {
     try {
       const response = await api.get(`/accounts/${gameKey}`, {
         params,
-        timeout: 4000,
+        timeout: 2500,
       });
 
       const rawData = response.data?.data;
@@ -67,7 +67,7 @@ export const accountsService = {
     const fallbackList = game === "OSRS" ? OSRS_ACCOUNTS : RS3_ACCOUNTS;
 
     try {
-      const response = await api.get(`/accounts/${gameKey}/${id}`, { timeout: 4000 });
+      const response = await api.get(`/accounts/${gameKey}/${id}`, { timeout: 2500 });
       const item = response.data?.data;
       if (item) {
         return {

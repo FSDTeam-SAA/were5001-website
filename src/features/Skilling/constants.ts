@@ -52,32 +52,32 @@ export const ACCOUNT_PRESETS: AccountPreset[] = [
 
 export const OSRS_SKILLS: SkillInfo[] = [
   // Row 1
-  { id: "attack", name: "ATTACK", icon: "/assets/skills/attack.png", category: "combat", ratePerM: 15.56 },
-  { id: "strength", name: "STRENGTH", icon: "/assets/skills/strength.png", category: "combat", ratePerM: 15.56 },
-  { id: "defence", name: "DEFENCE", icon: "/assets/skills/defence.png", category: "combat", ratePerM: 15.56 },
-  { id: "prayer", name: "PRAYER", icon: "/assets/skills/prayer.png", category: "support", ratePerM: 16.08 },
-  { id: "runecrafting", name: "RUNECRAFTING", icon: "/assets/skills/runecrafting.png", category: "artisan", ratePerM: 32.81 },
-  { id: "ranged", name: "RANGED", icon: "/assets/skills/ranged.png", category: "combat", ratePerM: 11.49 },
-  { id: "magic", name: "MAGIC", icon: "/assets/skills/magic.png", category: "combat", ratePerM: 16.75 },
-  { id: "crafting", name: "CRAFTING", icon: "/assets/skills/crafting.png", category: "artisan", ratePerM: 14.51 },
+  { id: "attack", name: "ATTACK", icon: "/assets/skills/attack.png", category: "combat", ratePerM: 8.43 },
+  { id: "strength", name: "STRENGTH", icon: "/assets/skills/strength.png", category: "combat", ratePerM: 8.43 },
+  { id: "defence", name: "DEFENCE", icon: "/assets/skills/defence.png", category: "combat", ratePerM: 8.43 },
+  { id: "prayer", name: "PRAYER", icon: "/assets/skills/prayer.png", category: "support", ratePerM: 12.24 },
+  { id: "runecrafting", name: "RUNECRAFTING", icon: "/assets/skills/runecrafting.png", category: "artisan", ratePerM: 24.97 },
+  { id: "ranged", name: "RANGED", icon: "/assets/skills/ranged.png", category: "combat", ratePerM: 8.75 },
+  { id: "magic", name: "MAGIC", icon: "/assets/skills/magic.png", category: "combat", ratePerM: 12.75 },
+  { id: "crafting", name: "CRAFTING", icon: "/assets/skills/crafting.png", category: "artisan", ratePerM: 11.04 },
 
   // Row 2
-  { id: "mining", name: "MINING", icon: "/assets/skills/mining.png", category: "gathering", ratePerM: 39.31 },
-  { id: "smithing", name: "SMITHING", icon: "/assets/skills/smithing.png", category: "artisan", ratePerM: 12.09 },
-  { id: "fishing", name: "FISHING", icon: "/assets/skills/fishing.png", category: "gathering", ratePerM: 38.64 },
-  { id: "cooking", name: "COOKING", icon: "/assets/skills/cooking.png", category: "artisan", ratePerM: 23.82 },
-  { id: "firemaking", name: "FIREMAKING", icon: "/assets/skills/firemaking.png", category: "artisan", ratePerM: 6.32 },
-  { id: "woodcutting", name: "WOODCUTTING", icon: "/assets/skills/woodcutting.png", category: "gathering", ratePerM: 18.28 },
-  { id: "agility", name: "AGILITY", icon: "/assets/skills/agility.png", category: "support", ratePerM: 38.32 },
-  { id: "herblore", name: "HERBLORE", icon: "/assets/skills/herblore.png", category: "artisan", ratePerM: 77.40 },
+  { id: "mining", name: "MINING", icon: "/assets/skills/mining.png", category: "gathering", ratePerM: 29.92 },
+  { id: "smithing", name: "SMITHING", icon: "/assets/skills/smithing.png", category: "artisan", ratePerM: 9.20 },
+  { id: "fishing", name: "FISHING", icon: "/assets/skills/fishing.png", category: "gathering", ratePerM: 29.41 },
+  { id: "cooking", name: "COOKING", icon: "/assets/skills/cooking.png", category: "artisan", ratePerM: 18.13 },
+  { id: "firemaking", name: "FIREMAKING", icon: "/assets/skills/firemaking.png", category: "artisan", ratePerM: 5.28 },
+  { id: "woodcutting", name: "WOODCUTTING", icon: "/assets/skills/woodcutting.png", category: "gathering", ratePerM: 13.91 },
+  { id: "agility", name: "AGILITY", icon: "/assets/skills/agility.png", category: "support", ratePerM: 21.83 },
+  { id: "herblore", name: "HERBLORE", icon: "/assets/skills/herblore.png", category: "artisan", ratePerM: 58.92 },
 
   // Row 3
-  { id: "thieving", name: "THIEVING", icon: "/assets/skills/thieving.png", category: "support", ratePerM: 28.83 },
-  { id: "fletching", name: "FLETCHING", icon: "/assets/skills/fletching.png", category: "artisan", ratePerM: 12.09 },
-  { id: "slayer", name: "SLAYER", icon: "/assets/skills/slayer.png", category: "support", ratePerM: 102.70 },
-  { id: "farming", name: "FARMING", icon: "/assets/skills/farming.png", category: "gathering", ratePerM: 17.16 },
-  { id: "construction", name: "CONSTRUCTION", icon: "/assets/skills/construction.png", category: "artisan", ratePerM: 36.54 },
-  { id: "hunter", name: "HUNTER", icon: "/assets/skills/hunter.png", category: "gathering", ratePerM: 27.34 },
+  { id: "thieving", name: "THIEVING", icon: "/assets/skills/thieving.png", category: "support", ratePerM: 21.95 },
+  { id: "fletching", name: "FLETCHING", icon: "/assets/skills/fletching.png", category: "artisan", ratePerM: 9.20 },
+  { id: "slayer", name: "SLAYER", icon: "/assets/skills/slayer.png", category: "support", ratePerM: 78.17 },
+  { id: "farming", name: "FARMING", icon: "/assets/skills/farming.png", category: "gathering", ratePerM: 13.06 },
+  { id: "construction", name: "CONSTRUCTION", icon: "/assets/skills/construction.png", category: "artisan", ratePerM: 27.81 },
+  { id: "hunter", name: "HUNTER", icon: "/assets/skills/hunter.png", category: "gathering", ratePerM: 20.81 },
 ];
 
 export const TRAINING_METHODS: TrainingMethod[] = [

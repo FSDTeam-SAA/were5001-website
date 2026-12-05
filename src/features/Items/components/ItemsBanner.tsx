@@ -15,7 +15,6 @@ import {
   ArrowUpDown,
   Check,
   ShoppingCart,
-  Loader2,
   MessageSquare,
 } from "lucide-react";
 import { GameCategory, GameItem } from "../types";
@@ -130,25 +129,19 @@ export default function ItemsBanner() {
     OSRS: OSRS_ITEMS,
     RS3: RS3_ITEMS,
   });
-  const [isLoadingItems, setIsLoadingItems] = useState(true);
 
   useEffect(() => {
     let active = true;
-    setIsLoadingItems(true);
     Promise.all([
       catalogService.getItems("OSRS"),
       catalogService.getItems("RS3"),
-    ])
-      .then(([osrsItems, rs3Items]) => {
-        if (!active) return;
-        setItemsByGame({
-          OSRS: osrsItems,
-          RS3: rs3Items,
-        });
-      })
-      .finally(() => {
-        if (active) setIsLoadingItems(false);
+    ]).then(([osrsItems, rs3Items]) => {
+      if (!active) return;
+      setItemsByGame({
+        OSRS: osrsItems,
+        RS3: rs3Items,
       });
+    });
     return () => {
       active = false;
     };
@@ -436,13 +429,6 @@ export default function ItemsBanner() {
         {/* ========================================================= */}
         {/* Main Grid: 4 Columns x 3 Rows = 12 Cards                   */}
         {/* ========================================================= */}
-        {isLoadingItems && (
-          <div className="mt-6 flex items-center justify-center gap-2 text-xs font-semibold text-[#ffda5d]">
-            <Loader2 className="size-4 animate-spin" />
-            <span>Syncing live {activeTab} catalog...</span>
-          </div>
-        )}
-
         {paginatedItems.length === 0 ? (
           <div className="mt-8 rounded-2xl border border-[#2a2216] bg-[#070b0f]/80 p-10 text-center text-sm text-[#8e9ca7]">
             No {activeTab} items found matching your search.
