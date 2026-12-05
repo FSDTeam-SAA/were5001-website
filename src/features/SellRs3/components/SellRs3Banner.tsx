@@ -12,8 +12,9 @@ import {
   Crown,
   Check,
 } from "lucide-react";
+import { formatGoldRate } from "@/services/pricing.service";
+import { useGoldRate } from "@/hooks/useGoldRate";
 
-const RATE_PER_M = 0.22;
 const DEFAULT_AMOUNT = 100;
 const AMOUNT_OPTIONS = [50, 100, 250, 500, 1000, 2500];
 
@@ -31,9 +32,10 @@ export default function SellRs3Banner() {
   const [selectedPayment, setSelectedPayment] = useState<string>("crypto");
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [quoteSubmitted, setQuoteSubmitted] = useState(false);
+  const ratePerM = useGoldRate("rs3Sell");
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const total = (amount * RATE_PER_M).toFixed(2);
+  const total = (amount * ratePerM).toFixed(2);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -438,7 +440,7 @@ export default function SellRs3Banner() {
                   Rate:
                 </span>
                 <span className="text-lg font-bold text-[#e6edf2]">
-                  ${RATE_PER_M.toFixed(2)}/M
+                  ${formatGoldRate(ratePerM, 3)}/M
                 </span>
               </div>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -15,10 +15,15 @@ import {
   ArrowUpDown,
   Check,
   ShoppingCart,
+  Loader2,
+  MessageSquare,
 } from "lucide-react";
 import { GameCategory, GameItem } from "../types";
 import { OSRS_ITEMS, RS3_ITEMS } from "../data/itemsData";
+import { catalogService } from "@/services/catalog.service";
 import { useCartStore } from "@/store/cart.store";
+
+const ITEMS_PER_PAGE = 12;
 
 function IconContainer({ children }: { children: React.ReactNode }) {
   return (
@@ -121,8 +126,35 @@ export default function ItemsBanner() {
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [currentPage, setCurrentPage] = useState(1);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [itemsByGame, setItemsByGame] = useState<Record<GameCategory, GameItem[]>>({
+    OSRS: OSRS_ITEMS,
+    RS3: RS3_ITEMS,
+  });
+  const [isLoadingItems, setIsLoadingItems] = useState(true);
 
-  const rawItems = activeTab === "OSRS" ? OSRS_ITEMS : RS3_ITEMS;
+  useEffect(() => {
+    let active = true;
+    setIsLoadingItems(true);
+    Promise.all([
+      catalogService.getItems("OSRS"),
+      catalogService.getItems("RS3"),
+    ])
+      .then(([osrsItems, rs3Items]) => {
+        if (!active) return;
+        setItemsByGame({
+          OSRS: osrsItems,
+          RS3: rs3Items,
+        });
+      })
+      .finally(() => {
+        if (active) setIsLoadingItems(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const rawItems = itemsByGame[activeTab];
 
   // Filter & Sort
   const filteredItems = useMemo(() => {
@@ -145,6 +177,13 @@ export default function ItemsBanner() {
 
     return items;
   }, [rawItems, searchQuery, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedItems = useMemo(() => {
+    const start = (safePage - 1) * ITEMS_PER_PAGE;
+    return filteredItems.slice(start, start + ITEMS_PER_PAGE);
+  }, [filteredItems, safePage]);
 
   const handleQuantityChange = (itemId: string, delta: number) => {
     setQuantities((prev) => {
@@ -397,21 +436,40 @@ export default function ItemsBanner() {
         {/* ========================================================= */}
         {/* Main Grid: 4 Columns x 3 Rows = 12 Cards                   */}
         {/* ========================================================= */}
+        {isLoadingItems && (
+          <div className="mt-6 flex items-center justify-center gap-2 text-xs font-semibold text-[#ffda5d]">
+            <Loader2 className="size-4 animate-spin" />
+            <span>Syncing live {activeTab} catalog...</span>
+          </div>
+        )}
+
+        {paginatedItems.length === 0 ? (
+          <div className="mt-8 rounded-2xl border border-[#2a2216] bg-[#070b0f]/80 p-10 text-center text-sm text-[#8e9ca7]">
+            No {activeTab} items found matching your search.
+          </div>
+        ) : (
         <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 sm:gap-5">
-          {filteredItems.map((item) => {
+          {paginatedItems.map((item) => {
             const currentQty = quantities[item.id] ?? 1;
             const sellHref = activeTab === "OSRS" ? "/sell/osrs" : "/sell/rs3";
+            const hasPrice = typeof item.price === "number" && item.price > 0;
 
             return (
               <div
                 key={item.id}
                 className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#d6a43a]/40 bg-[linear-gradient(180deg,rgba(16,15,13,0.95),rgba(8,9,11,0.98))] p-4 shadow-[0_12px_32px_rgba(0,0,0,0.65)] transition-all duration-300 hover:border-[#d6a43a] hover:shadow-[0_16px_40px_rgba(214,164,58,0.25)] hover:scale-[1.015]"
               >
-                {/* Top-Left In Stock Badge */}
-                <div className="absolute top-3.5 left-3.5 z-10 flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-950/75 px-2.5 py-0.5 text-[10.5px] font-bold text-emerald-400 backdrop-blur-md">
-                  <span className="text-[10px] text-emerald-400">★</span>
-                  <span>In Stock</span>
-                </div>
+                {/* Top-Left Stock Badge */}
+                {item.inStock ? (
+                  <div className="absolute top-3.5 left-3.5 z-10 flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-950/75 px-2.5 py-0.5 text-[10.5px] font-bold text-emerald-400 backdrop-blur-md">
+                    <span className="text-[10px] text-emerald-400">★</span>
+                    <span>In Stock</span>
+                  </div>
+                ) : (
+                  <div className="absolute top-3.5 left-3.5 z-10 flex items-center gap-1.5 rounded-full border border-red-500/35 bg-red-950/75 px-2.5 py-0.5 text-[10.5px] font-bold text-red-300 backdrop-blur-md">
+                    <span>Out of Stock</span>
+                  </div>
+                )}
 
                 {/* Item Image Art with Dark Vignette Atmosphere */}
                 <div className="relative mx-auto mt-5 mb-2 flex h-32 w-full items-center justify-center overflow-hidden">
@@ -420,6 +478,7 @@ export default function ItemsBanner() {
                     alt={item.name}
                     width={220}
                     height={120}
+                    unoptimized
                     className="max-h-28 w-auto object-contain drop-shadow-[0_8px_20px_rgba(0,0,0,0.9)] transition-transform duration-300 group-hover:scale-108"
                   />
                 </div>
@@ -430,7 +489,7 @@ export default function ItemsBanner() {
                     {item.name}
                   </h3>
                   <div className="font-[family-name:var(--font-eb-garamond)] mt-1 text-2xl font-bold tracking-tight text-[#ffda5d] drop-shadow-[0_1px_6px_rgba(214,164,58,0.45)]">
-                    ${item.price.toFixed(2)}
+                    {hasPrice ? `$${item.price.toFixed(2)}` : "LiveChat Quote"}
                   </div>
                 </div>
 
@@ -459,16 +518,26 @@ export default function ItemsBanner() {
                     </button>
                   </div>
 
-                  {/* Golden ADD TO CART Button */}
-                  <button
-                    type="button"
-                    onClick={() => handleAddToCart(item)}
-                    aria-label={`Add ${item.name} to cart`}
-                    className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[linear-gradient(180deg,#f3b23e_0%,#e09520_50%,#c77a10_100%)] px-3 text-xs sm:text-[13px] font-black tracking-wider text-[#2a1705] shadow-[0_4px_14px_rgba(214,164,58,0.35),inset_0_1px_1px_rgba(255,255,255,0.4)] transition-all duration-200 active:scale-[0.98] hover:bg-[linear-gradient(180deg,#ffd46e_0%,#f0a72c_50%,#d88b18_100%)] hover:shadow-[0_6px_20px_rgba(214,164,58,0.6)] cursor-pointer"
-                  >
-                    <Crown className="size-3.5 fill-[#2a1705] text-[#2a1705]" strokeWidth={2.4} />
-                    <span>ADD TO CART</span>
-                  </button>
+                  {hasPrice ? (
+                    <button
+                      type="button"
+                      disabled={!item.inStock}
+                      onClick={() => handleAddToCart(item)}
+                      aria-label={`Add ${item.name} to cart`}
+                      className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[linear-gradient(180deg,#f3b23e_0%,#e09520_50%,#c77a10_100%)] px-3 text-xs sm:text-[13px] font-black tracking-wider text-[#2a1705] shadow-[0_4px_14px_rgba(214,164,58,0.35),inset_0_1px_1px_rgba(255,255,255,0.4)] transition-all duration-200 active:scale-[0.98] hover:bg-[linear-gradient(180deg,#ffd46e_0%,#f0a72c_50%,#d88b18_100%)] hover:shadow-[0_6px_20px_rgba(214,164,58,0.6)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    >
+                      <Crown className="size-3.5 fill-[#2a1705] text-[#2a1705]" strokeWidth={2.4} />
+                      <span>{item.inStock ? "ADD TO CART" : "OUT OF STOCK"}</span>
+                    </button>
+                  ) : (
+                    <Link
+                      href={`/contact?item=${encodeURIComponent(`${currentQty}x ${item.name} (${item.game})`)}`}
+                      className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[linear-gradient(180deg,#f3b23e_0%,#e09520_50%,#c77a10_100%)] px-3 text-xs sm:text-[13px] font-black tracking-wider text-[#2a1705] shadow-[0_4px_14px_rgba(214,164,58,0.35),inset_0_1px_1px_rgba(255,255,255,0.4)] transition-all duration-200 active:scale-[0.98] hover:bg-[linear-gradient(180deg,#ffd46e_0%,#f0a72c_50%,#d88b18_100%)] hover:shadow-[0_6px_20px_rgba(214,164,58,0.6)]"
+                    >
+                      <MessageSquare className="size-3.5 text-[#2a1705]" strokeWidth={2.4} />
+                      <span>GET QUOTE</span>
+                    </Link>
+                  )}
                 </div>
 
                 {/* Card Footer: Sell to us link */}
@@ -485,24 +554,26 @@ export default function ItemsBanner() {
             );
           })}
         </div>
+        )}
 
         {/* ========================================================= */}
-        {/* Bottom Pagination: < 1 2 3 4 5 >                          */}
+        {/* Bottom Pagination                                         */}
         {/* ========================================================= */}
+        {totalPages > 1 && (
         <div className="mt-12 flex items-center justify-center gap-2">
           {/* Previous Button */}
           <button
             type="button"
             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-            className="grid size-9 place-items-center rounded-lg border border-[#271f14] bg-[#0c1015] text-xs font-bold text-[#8e9ca7] transition-all hover:border-[#d6a43a]/60 hover:text-white cursor-pointer"
+            disabled={safePage === 1}
+            className="grid size-9 place-items-center rounded-lg border border-[#271f14] bg-[#0c1015] text-xs font-bold text-[#8e9ca7] transition-all hover:border-[#d6a43a]/60 hover:text-white disabled:opacity-40 cursor-pointer"
             aria-label="Previous page"
           >
             &lt;
           </button>
 
-          {/* Page numbers: 1 2 3 4 5 */}
-          {[1, 2, 3, 4, 5].map((pageNum) => {
-            const isActive = currentPage === pageNum;
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => {
+            const isActive = safePage === pageNum;
             return (
               <button
                 key={pageNum}
@@ -523,13 +594,15 @@ export default function ItemsBanner() {
           {/* Next Button */}
           <button
             type="button"
-            onClick={() => setCurrentPage((p) => Math.min(5, p + 1))}
-            className="grid size-9 place-items-center rounded-lg border border-[#271f14] bg-[#0c1015] text-xs font-bold text-[#8e9ca7] transition-all hover:border-[#d6a43a]/60 hover:text-white cursor-pointer"
+            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+            disabled={safePage === totalPages}
+            className="grid size-9 place-items-center rounded-lg border border-[#271f14] bg-[#0c1015] text-xs font-bold text-[#8e9ca7] transition-all hover:border-[#d6a43a]/60 hover:text-white disabled:opacity-40 cursor-pointer"
             aria-label="Next page"
           >
             &gt;
           </button>
         </div>
+        )}
       </div>
     </section>
   );

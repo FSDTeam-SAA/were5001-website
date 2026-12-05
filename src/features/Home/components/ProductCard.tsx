@@ -1,18 +1,19 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import CheckoutModal from "@/components/CheckoutModal";
+import { formatGoldRate } from "@/services/pricing.service";
+import { useGoldRate } from "@/hooks/useGoldRate";
 
 type Variant = "osrs" | "rs3";
 
 const PRODUCTS: Record<
   Variant,
-  { game: string; pricePerM: number; panel: string; logo: string; logoWidth: number; logoHeight: number }
+  { game: string; panel: string; logo: string; logoWidth: number; logoHeight: number }
 > = {
   osrs: {
     game: "OSRS",
-    pricePerM: 0.22,
     panel: "/assets/product-panel.png",
     logo: "/assets/card-1.png",
     logoWidth: 600,
@@ -20,7 +21,6 @@ const PRODUCTS: Record<
   },
   rs3: {
     game: "RS3",
-    pricePerM: 0.027,
     panel: "/assets/hero-raw1.png",
     logo: "/assets/card-2.png",
     logoWidth: 600,
@@ -46,10 +46,21 @@ const boxClass =
   "grid h-full w-[9.5cqw] shrink-0 place-items-center bg-[url('/assets/slideshow/box-bg.png')] bg-cover bg-center bg-no-repeat font-[family-name:var(--font-open-sans)] text-[4.3cqw] font-bold text-[#040b11]";
 
 export default function ProductCard({ variant }: { variant: Variant }) {
-  const { game, pricePerM, panel, logo, logoWidth, logoHeight } = PRODUCTS[variant];
+  const { game, panel, logo, logoWidth, logoHeight } = PRODUCTS[variant];
+  const pricePerM = useGoldRate(variant === "osrs" ? "osrsBuy" : "rs3Buy");
   const [millions, setMillions] = useState("0");
   const [dollars, setDollars] = useState("0.00");
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const prevRateRef = useRef(pricePerM);
+
+  useEffect(() => {
+    if (prevRateRef.current === pricePerM) return;
+    prevRateRef.current = pricePerM;
+    const parsed = parseFloat(millions) || 0;
+    if (parsed > 0) {
+      setDollars((parsed * pricePerM).toFixed(2));
+    }
+  }, [pricePerM, millions]);
 
   const handleBuyNow = () => {
     let m = parseFloat(millions) || 0;
@@ -108,7 +119,7 @@ export default function ProductCard({ variant }: { variant: Variant }) {
 
       {/* Price per M — sits between the panel's gold divider lines */}
       <p className="absolute inset-x-0 top-[44.6%] -translate-y-1/2 text-center font-[family-name:var(--font-open-sans)] text-[5.6cqw] font-bold leading-none text-white drop-shadow-[0_1px_2px_rgba(0,0,0,.9)]">
-        {pricePerM}
+        {formatGoldRate(pricePerM, variant === "rs3" ? 3 : 2)}
         <span className="text-[#d6a43a]">/M</span>
       </p>
 

@@ -4,9 +4,9 @@ import Image from "next/image";
 import { Loader2, AlertCircle, MessageSquare, X } from "lucide-react";
 import { useState } from "react";
 import { paymentService } from "@/services/payment.service";
+import { formatGoldRate } from "@/services/pricing.service";
+import { useGoldRate } from "@/hooks/useGoldRate";
 
-// Standard competitive RS3 rate matching the platform
-const RATE_PER_M = 0.027;
 const MIN_ORDER = 100;
 const PRESET_AMOUNTS = [100, 250, 500, 1000, 2500, 5000];
 
@@ -42,9 +42,10 @@ export default function BuyRs3Banner() {
     type: "error" | "info" | "success";
     text: string;
   } | null>(null);
+  const ratePerM = useGoldRate("rs3Buy");
   const [livechatModalOpen, setLivechatModalOpen] = useState(false);
 
-  const total = (amount * RATE_PER_M).toFixed(2);
+  const total = (amount * ratePerM).toFixed(2);
 
   const handleAmountChange = (val: string) => {
     const num = Number(val);
@@ -501,7 +502,7 @@ export default function BuyRs3Banner() {
                   <div className="flex items-center justify-between">
                     <span className="text-[#8e9ca7]">Rate:</span>
                     <span className="font-semibold text-white">
-                      ${RATE_PER_M.toFixed(3)} / M
+                      ${formatGoldRate(ratePerM, 3)} / M
                     </span>
                   </div>
 

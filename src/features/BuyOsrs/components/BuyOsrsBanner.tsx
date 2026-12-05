@@ -4,8 +4,9 @@ import Image from "next/image";
 import { Loader2, AlertCircle, MessageSquare, X } from "lucide-react";
 import { useState } from "react";
 import { paymentService } from "@/services/payment.service";
+import { formatGoldRate } from "@/services/pricing.service";
+import { useGoldRate } from "@/hooks/useGoldRate";
 
-const RATE_PER_M = 0.22;
 const MIN_ORDER = 50;
 
 const PRESET_AMOUNTS = [50, 100, 250, 500, 1000, 2500];
@@ -42,9 +43,10 @@ export default function BuyOsrsBanner() {
     type: "error" | "info" | "success";
     text: string;
   } | null>(null);
+  const ratePerM = useGoldRate("osrsBuy");
   const [livechatModalOpen, setLivechatModalOpen] = useState(false);
 
-  const total = (amount * RATE_PER_M).toFixed(2);
+  const total = (amount * ratePerM).toFixed(2);
 
   const handleAmountChange = (val: string) => {
     const num = Number(val);
@@ -495,7 +497,7 @@ export default function BuyOsrsBanner() {
 
                   <div className="flex items-center justify-between text-[#9aa7b2]">
                     <span>Rate:</span>
-                    <span className="font-bold text-[#e6edf2]">${RATE_PER_M} / M</span>
+                    <span className="font-bold text-[#e6edf2]">${formatGoldRate(ratePerM, 2)} / M</span>
                   </div>
 
                   <div className="flex items-center justify-between text-[#9aa7b2]">

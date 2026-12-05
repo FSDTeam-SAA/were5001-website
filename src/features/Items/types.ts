@@ -7,6 +7,6 @@ export interface GameItem {
   image: string;
   inStock: boolean;
   game: GameCategory;
-  category: "Weapons" | "Armor" | "Shields" | "Boots" | "Rares";
+  category: "Weapons" | "Armor" | "Shields" | "Boots" | "Rares" | (string & {});
   popularRank: number;
 }
