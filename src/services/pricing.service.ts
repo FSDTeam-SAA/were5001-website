@@ -107,10 +107,10 @@ export const pricingService = {
         const [valutesRes, basePriceRes] = await Promise.allSettled([
           api.get<{ data?: ValuteConfig[] }>("/pricing/valutes", {
             params: { limit: 50 },
-            timeout: 4000,
+            timeout: 2500,
           }),
           api.get<{ data?: BasePriceConfig }>("/pricing/base-price", {
-            timeout: 4000,
+            timeout: 2500,
           }),
         ]);
 

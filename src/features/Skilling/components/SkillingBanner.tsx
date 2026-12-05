@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -18,6 +18,7 @@ import {
   TRAINING_METHODS,
   getXpForLevel,
 } from "../constants";
+import { catalogService } from "@/services/catalog.service";
 import { useCartStore } from "@/store/cart.store";
 
 const SKILLING_FEATURES = [
@@ -106,6 +107,7 @@ const SKILLING_FEATURES = [
 ];
 
 export default function SkillingBanner() {
+  const [skills, setSkills] = useState(OSRS_SKILLS);
   const [selectedSkillId, setSelectedSkillId] = useState("strength");
   const [currentLevel, setCurrentLevel] = useState(1);
   const [desiredLevel, setDesiredLevel] = useState(10);
@@ -114,8 +116,18 @@ export default function SkillingBanner() {
 
   const addItem = useCartStore((state) => state.addItem);
 
+  useEffect(() => {
+    let active = true;
+    catalogService.getSkillingSkills().then((resolved) => {
+      if (active) setSkills(resolved);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const selectedSkill =
-    OSRS_SKILLS.find((s) => s.id === selectedSkillId) || OSRS_SKILLS[1];
+    skills.find((s) => s.id === selectedSkillId) || skills[1];
   const selectedMethod =
     TRAINING_METHODS.find((m) => m.id === selectedMethodId) ||
     TRAINING_METHODS[1];
@@ -130,8 +142,8 @@ export default function SkillingBanner() {
     (xpDifference / 1_000_000) *
     selectedSkill.ratePerM *
     selectedMethod.priceMultiplier;
-  // Floor to minimum order price of $0.50
-  const totalPrice = Math.max(0.5, Number(rawPrice.toFixed(2)));
+  // Floor to minimum order price of $0.64
+  const totalPrice = Math.max(0.64, Number(rawPrice.toFixed(2)));
 
   const handleCurrentLevelChange = (val: number) => {
     const clamped = Math.max(1, Math.min(val, 98));
@@ -239,7 +251,7 @@ export default function SkillingBanner() {
 
           {/* Grid matching screenshot: 8 on top, 8 on middle, 6 on bottom row */}
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2.5 sm:gap-3.5">
-            {OSRS_SKILLS.map((skill) => {
+            {skills.map((skill) => {
               const isSelected = selectedSkillId === skill.id;
               return (
                 <button
