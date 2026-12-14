@@ -12,11 +12,31 @@ export interface QueryItemsParams {
   limit?: number;
 }
 
+/**
+ * RS3 items are priced by this site (millions x USD-per-million, computed in
+ * /api/rs3-items), not by the backend catalog.
+ */
+async function getRs3Items(): Promise<GameItem[]> {
+  try {
+    const response = await fetch("/api/rs3-items", {
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!response.ok) return RS3_ITEMS;
+    const json = await response.json();
+    const data = json?.data;
+    return Array.isArray(data) && data.length > 0 ? (data as GameItem[]) : RS3_ITEMS;
+  } catch {
+    return RS3_ITEMS;
+  }
+}
+
 export const catalogService = {
   async getItems(
     game: GameCategory,
     params?: QueryItemsParams
   ): Promise<GameItem[]> {
+    if (game === "RS3") return getRs3Items();
+
     const gameKey = game.toLowerCase();
     const fallbackList = game === "OSRS" ? OSRS_ITEMS : RS3_ITEMS;
 

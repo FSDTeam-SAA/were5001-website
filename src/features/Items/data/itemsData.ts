@@ -123,11 +123,17 @@ export const OSRS_ITEMS: GameItem[] = [
   },
 ];
 
-export const RS3_ITEMS: GameItem[] = [
+/**
+ * RS3 item values in millions of gp (static). The USD price is computed
+ * server-side as millions x RS3_ITEMS_USD_PER_M (see src/lib/rs3ItemPricing.ts).
+ * Initial values were derived from the previous fixed USD prices at $0.20/M;
+ * update `millions` to match the current market.
+ */
+export const RS3_ITEM_CONFIG: Array<Omit<GameItem, "price" | "ratePerM"> & { millions: number }> = [
   {
     id: "rs3-blue-partyhat",
     name: "Blue Partyhat",
-    price: 4899.99,
+    millions: 24500,
     image: "/assets/items/spectral-spirit-shield.png",
     inStock: true,
     game: "RS3",
@@ -137,7 +143,7 @@ export const RS3_ITEMS: GameItem[] = [
   {
     id: "rs3-red-partyhat",
     name: "Red Partyhat",
-    price: 3999.99,
+    millions: 20000,
     image: "/assets/items/dragon-claws.png",
     inStock: true,
     game: "RS3",
@@ -147,7 +153,7 @@ export const RS3_ITEMS: GameItem[] = [
   {
     id: "rs3-santa-hat",
     name: "Santa Hat",
-    price: 1499.99,
+    millions: 7500,
     image: "/assets/items/avernic-defender.png",
     inStock: true,
     game: "RS3",
@@ -157,7 +163,7 @@ export const RS3_ITEMS: GameItem[] = [
   {
     id: "rs3-fsoa",
     name: "Fractured Staff of Armadyl",
-    price: 649.99,
+    millions: 3250,
     image: "/assets/items/armadyl-godsword.png",
     inStock: true,
     game: "RS3",
@@ -167,7 +173,7 @@ export const RS3_ITEMS: GameItem[] = [
   {
     id: "rs3-bolg",
     name: "Bow of the Last Guardian",
-    price: 599.99,
+    millions: 3000,
     image: "/assets/items/twisted-bow.png",
     inStock: true,
     game: "RS3",
@@ -177,7 +183,7 @@ export const RS3_ITEMS: GameItem[] = [
   {
     id: "rs3-noxious-scythe",
     name: "Noxious Scythe",
-    price: 249.99,
+    millions: 1250,
     image: "/assets/items/voidwaker.png",
     inStock: true,
     game: "RS3",
@@ -187,7 +193,7 @@ export const RS3_ITEMS: GameItem[] = [
   {
     id: "rs3-masterwork-plate",
     name: "Masterwork Platebody",
-    price: 179.99,
+    millions: 900,
     image: "/assets/items/bandos-chestplate.png",
     inStock: true,
     game: "RS3",
@@ -197,7 +203,7 @@ export const RS3_ITEMS: GameItem[] = [
   {
     id: "rs3-cryptbloom-top",
     name: "Cryptbloom Robe Top",
-    price: 159.99,
+    millions: 800,
     image: "/assets/items/ancestral-robe-top.png",
     inStock: true,
     game: "RS3",
@@ -207,7 +213,7 @@ export const RS3_ITEMS: GameItem[] = [
   {
     id: "rs3-eldritch-crossbow",
     name: "Eldritch Crossbow",
-    price: 129.99,
+    millions: 650,
     image: "/assets/items/zaryte-crossbow.png",
     inStock: true,
     game: "RS3",
@@ -217,7 +223,7 @@ export const RS3_ITEMS: GameItem[] = [
   {
     id: "rs3-silverhawk-boots",
     name: "Silverhawk Boots",
-    price: 89.99,
+    millions: 450,
     image: "/assets/items/eternal-boots.png",
     inStock: true,
     game: "RS3",
@@ -227,7 +233,7 @@ export const RS3_ITEMS: GameItem[] = [
   {
     id: "rs3-grace-of-elves",
     name: "Grace of the Elves",
-    price: 79.99,
+    millions: 400,
     image: "/assets/items/toxic-blowpipe.png",
     inStock: true,
     game: "RS3",
@@ -237,7 +243,7 @@ export const RS3_ITEMS: GameItem[] = [
   {
     id: "rs3-lotd",
     name: "Luck of the Dwarves",
-    price: 69.99,
+    millions: 350,
     image: "/assets/items/primordial-boots.png",
     inStock: true,
     game: "RS3",
@@ -245,3 +251,9 @@ export const RS3_ITEMS: GameItem[] = [
     popularRank: 12,
   },
 ];
+
+/** Client-side fallback: unpriced (shows "GET QUOTE") until /api/rs3-items answers. */
+export const RS3_ITEMS: GameItem[] = RS3_ITEM_CONFIG.map((item) => ({
+  ...item,
+  price: 0,
+}));

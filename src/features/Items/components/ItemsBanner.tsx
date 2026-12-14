@@ -20,6 +20,7 @@ import {
 import { GameCategory, GameItem } from "../types";
 import { OSRS_ITEMS, RS3_ITEMS } from "../data/itemsData";
 import { catalogService } from "@/services/catalog.service";
+import { formatGoldRate } from "@/services/pricing.service";
 import { useCartStore } from "@/store/cart.store";
 
 const ITEMS_PER_PAGE = 12;
@@ -161,7 +162,8 @@ export default function ItemsBanner() {
     if (sortBy === "popular") {
       items.sort((a, b) => a.popularRank - b.popularRank);
     } else if (sortBy === "price-asc") {
-      items.sort((a, b) => a.price - b.price);
+      // Unpriced items (price 0 = "GET QUOTE") always sort last.
+      items.sort((a, b) => (a.price || Infinity) - (b.price || Infinity));
     } else if (sortBy === "price-desc") {
       items.sort((a, b) => b.price - a.price);
     } else if (sortBy === "name") {
@@ -477,6 +479,11 @@ export default function ItemsBanner() {
                   <div className="font-[family-name:var(--font-eb-garamond)] mt-1 text-2xl font-bold tracking-tight text-[#ffda5d] drop-shadow-[0_1px_6px_rgba(214,164,58,0.45)]">
                     {hasPrice ? `$${item.price.toFixed(2)}` : "LiveChat Quote"}
                   </div>
+                  {hasPrice && item.millions && item.ratePerM ? (
+                    <div className="mt-0.5 text-[11px] font-semibold tracking-wide text-[#8b97a2]">
+                      {item.millions.toLocaleString("en-US")}M × ${formatGoldRate(item.ratePerM)}/M
+                    </div>
+                  ) : null}
                 </div>
 
                 {/* Actions: Quantity Controller + ADD TO CART Button */}
